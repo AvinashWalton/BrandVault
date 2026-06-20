@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandVault – Brand Asset & Design Workspace</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="BrandVault is a free, offline-first Brand Asset & Design Workspace. Upload and manage your fonts, logos, SVG/PNG icons, and color palettes — all stored locally in your browser. No API, no signup needed." />
+  <meta name="keywords" content="brand assets, design workspace, color palette manager, font manager, logo storage, brand kit, design tools, free brand manager, offline design tool, SVG manager" />
+  <meta name="author" content="Avinash Walton" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://avinashwalton.github.io/BrandVault/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="BrandVault – Brand Asset & Design Workspace" />
+  <meta property="og:description" content="Manage your brand fonts, logos, and color palettes in one place. 100% offline, no API, no signup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://avinashwalton.github.io/BrandVault/" />
+  <meta property="og:image" content="https://avinashwalton.github.io/BrandVault/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BrandVault – Brand Asset & Design Workspace" />
+  <meta name="twitter:description" content="Manage your brand fonts, logos, and color palettes in one place." />
+  <meta name="twitter:creator" content="@AvinashWalton" />
+
+  <!-- Schema.org Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BrandVault",
+    "url": "https://avinashwalton.github.io/BrandVault/",
+    "description": "A free, offline-first Brand Asset & Design Workspace for fonts, logos, and color palettes.",
+    "author": { "@type": "Person", "name": "Avinash Walton" },
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+       Palette: Deep Indigo base + Electric Violet accent + Amber pop
+    ============================================================ */
+    :root {
+      --bg:        #0d0f1a;
+      --bg-card:   #141728;
+      --bg-hover:  #1c2038;
+      --border:    #252945;
+      --border-lo: #1e2236;
+      --violet:    #7c5cfc;
+      --violet-lt: #9d80ff;
+      --amber:     #f5a623;
+      --green:     #22d3a5;
+      --red:       #ff5e7d;
+      --text:      #e8eaf6;
+      --text-muted:#8b90b8;
+      --text-dim:  #555e8a;
+      --radius:    12px;
+      --radius-sm: 8px;
+      --shadow:    0 4px 32px rgba(0,0,0,0.45);
+      --font-ui:   'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --transition: 0.2s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* ---- SCROLLBAR ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* ---- HEADER ---- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,15,26,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-lo);
+      padding: 0 1.5rem;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--violet), var(--amber));
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .logo-text span { color: var(--violet-lt); }
+
+    .nav-pills {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .nav-pill.active, .nav-pill:hover {
+      background: var(--violet);
+      color: #fff;
+    }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: var(--transition);
+    }
+    .btn-ghost:hover { border-color: var(--violet); color: var(--violet-lt); }
+
+    .btn-primary {
+      background: var(--violet);
+      border: none;
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary:hover { background: var(--violet-lt); }
+
+    /* ---- HERO ---- */
+    .hero {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,92,252,0.22) 0%, transparent 70%);
+      text-align: center;
+      padding: 4rem 1.5rem 3rem;
+      border-bottom: 1px solid var(--border-lo);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,92,252,0.15);
+      border: 1px solid rgba(124,92,252,0.3);
+      color: var(--violet-lt);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .hero h1 .accent { color: var(--violet-lt); }
+    .hero p {
+      color: var(--text-muted);
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      max-width: 560px;
+      margin: 0 auto 2rem;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .hero-stat strong {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .hero-stat span { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ---- MAIN LAYOUT ---- */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      flex: 1;
+    }
+
+    /* ---- SECTION PANELS ---- */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .section-count {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 99px;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+
+    /* ---- UPLOAD ZONE ---- */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 2rem;
+      background: var(--bg-card);
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--violet);
+      background: rgba(124,92,252,0.07);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon { font-size: 2.2rem; margin-bottom: 0.75rem; }
+    .upload-label {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+    .upload-hint { color: var(--text-muted); font-size: 0.82rem; }
+
+    /* ---- ASSET GRID ---- */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .asset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+      position: relative;
+      cursor: pointer;
+    }
+    .asset-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(124,92,252,0.18);
+    }
+    .asset-preview {
+      width: 100%;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0c18;
+      overflow: hidden;
+      font-size: 2.5rem;
+    }
+    .asset-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .asset-info {
+      padding: 0.75rem;
+    }
+    .asset-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+    .asset-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .asset-actions {
+      display: flex;
+      gap: 4px;
+      padding: 0 0.75rem 0.75rem;
+    }
+    .btn-icon {
+      flex: 1;
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text); }
+    .btn-icon.danger:hover { border-color: var(--red); color: var(--red); }
+
+    /* ---- COLOR PALETTE ---- */
+    .palette-builder {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .palette-builder h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+    .palette-form {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 140px;
+    }
+    .form-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="color"],
+    .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      transition: var(--transition);
+      outline: none;
+    }
+    .form-group input[type="color"] {
+      height: 40px;
+      cursor: pointer;
+      padding: 3px 6px;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--violet); }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+    .color-swatch {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .color-swatch:hover { border-color: var(--violet); transform: translateY(-2px); }
+    .swatch-color {
+      height: 100px;
+      position: relative;
+      cursor: pointer;
+    }
+    .swatch-copy {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.4);
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .swatch-color:hover .swatch-copy { opacity: 1; }
+    .swatch-info { padding: 0.6rem 0.75rem; }
+    .swatch-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .swatch-actions {
+      display: flex;
+      gap: 4px;
+      padding: 0 0.75rem 0.75rem;
+    }
+
+    /* ---- FONT SECTION ---- */
+    .font-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      transition: var(--transition);
+      position: relative;
+    }
+    .font-card:hover { border-color: var(--violet); }
+    .font-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .font-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .font-preview-text {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0.5rem 0;
+      word-break: break-word;
+    }
+    .font-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ---- BRAND BOARD ---- */
+    .brand-board {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .brand-board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .bb-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      outline: none;
+      padding: 4px 0;
+      width: 260px;
+      transition: var(--transition);
+    }
+    .bb-name-input:focus { border-color: var(--violet); }
+
+    .bb-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .bb-section h4 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+    .bb-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bb-color-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .bb-color-dot:hover { transform: scale(1.15); border-color: rgba(255,255,255,0.4); }
+    .bb-font-preview { font-size: 1.6rem; font-weight: 700; }
+    .bb-logos { display: flex; flex-wrap: wrap; gap: 12px; }
+    .bb-logo-thumb {
+      width: 60px; height: 60px;
+      background: #0a0c18;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .bb-logo-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    /* ---- SEARCH BAR ---- */
+    .search-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      padding: 8px 16px 8px 38px;
+      outline: none;
+      width: 220px;
+      transition: var(--transition);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238b90b8' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8' stroke='%238b90b8' stroke-width='2' fill='none'/%3E%3Cline x1='16.5' y1='16.5' x2='22' y2='22' stroke='%238b90b8' stroke-width='2'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 12px center;
+    }
+    .search-bar:focus { border-color: var(--violet); }
+
+    /* ---- TOAST ---- */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      max-width: 300px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: var(--green); }
+    #toast.error { border-color: var(--red); }
+
+    /* ---- MODAL ---- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 500px;
+      width: 100%;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 1.25rem; }
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+    /* ---- EMPTY STATE ---- */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-dim);
+    }
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ---- PROGRESS BAR ---- */
+    .storage-bar-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .storage-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; flex-shrink: 0; }
+    .storage-bar {
+      flex: 1;
+      min-width: 120px;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .storage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--amber));
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+    .storage-val { font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-muted); flex-shrink: 0; }
+
+    /* ---- TAGS ---- */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tag-font  { background: rgba(34,211,165,0.15); color: var(--green); }
+    .tag-logo  { background: rgba(124,92,252,0.2);  color: var(--violet-lt); }
+    .tag-icon  { background: rgba(245,166,35,0.15); color: var(--amber); }
+
+    /* ---- FOOTER ---- */
+    footer {
+      border-top: 1px solid var(--border-lo);
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+    }
+    .footer-inner { max-width: 700px; margin: 0 auto; }
+    .footer-tools {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .footer-tool-link {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .footer-tool-link:hover { border-color: var(--violet); color: var(--violet-lt); }
+    .footer-tool-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .social-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .social-badge:hover { border-color: var(--violet); color: var(--text); background: var(--bg-hover); }
+    .social-badge svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .footer-credit {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+    .footer-credit .heart { color: var(--red); }
+    .footer-credit strong { color: var(--text-muted); }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 768px) {
+      .hero { padding: 2.5rem 1rem 2rem; }
+      .hero-stats { gap: 1.5rem; }
+      .bb-sections { grid-template-columns: 1fr; }
+      .nav-pills { overflow-x: auto; border-radius: var(--radius-sm); }
+      .header-inner { flex-wrap: wrap; height: auto; padding: 0.75rem 0; gap: 0.75rem; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+      .search-bar { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .nav-pill { padding: 5px 10px; font-size: 0.75rem; }
+      .asset-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .palette-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="return false;">
+      <div class="logo-icon">🗄️</div>
+      <span class="logo-text">Brand<span>Vault</span></span>
+    </a>
+
+    <nav class="nav-pills" role="tablist" aria-label="Sections">
+      <button class="nav-pill active" data-tab="logos"   onclick="switchTab('logos')">🖼️ Logos</button>
+      <button class="nav-pill"        data-tab="fonts"   onclick="switchTab('fonts')">🔤 Fonts</button>
+      <button class="nav-pill"        data-tab="colors"  onclick="switchTab('colors')">🎨 Colors</button>
+      <button class="nav-pill"        data-tab="board"   onclick="switchTab('board')">📋 Brand Board</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-ghost" onclick="exportAll()">⬇️ Export</button>
+      <button class="btn-primary" onclick="openImport()">⬆️ Import</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" aria-label="Brand Asset Workspace Introduction">
+  <div class="hero-eyebrow">✨ 100% Offline · No API · No Signup</div>
+  <h1>Your <span class="accent">Brand Assets</span>,<br>All in One Place</h1>
+  <p>Upload fonts, logos &amp; color palettes. Everything stays in your browser — private, fast, and always available.</p>
+  <div class="hero-stats" id="heroStats">
+    <div class="hero-stat"><strong id="statLogos">0</strong><span>Logos &amp; Icons</span></div>
+    <div class="hero-stat"><strong id="statFonts">0</strong><span>Fonts</span></div>
+    <div class="hero-stat"><strong id="statColors">0</strong><span>Colors</span></div>
+  </div>
+</section>
+
+<!-- ===== MAIN ===== -->
+<main class="container" id="main">
+
+  <!-- Storage bar -->
+  <div class="storage-bar-wrap" aria-label="Local storage usage">
+    <span class="storage-label">💾 Storage</span>
+    <div class="storage-bar"><div class="storage-fill" id="storageFill" style="width:0%"></div></div>
+    <span class="storage-val" id="storageVal">0 KB / 5 MB</span>
+  </div>
+
+  <!-- ======== LOGOS ======== -->
+  <section class="section-panel active" id="tab-logos" aria-label="Logo and icon assets">
+    <div class="section-header">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <h2 class="section-title">Logos &amp; Icons</h2>
+        <span class="section-count" id="logoCount">0</span>
+      </div>
+      <input class="search-bar" type="search" placeholder="Search logos…" oninput="filterLogos(this.value)" aria-label="Search logos" />
+    </div>
+    <div class="upload-zone" id="logoDropZone"
+         ondragover="dragOver(event,'logoDropZone')"
+         ondragleave="dragLeave('logoDropZone')"
+         ondrop="dropFile(event,'logo')"
+         role="button" tabindex="0"
+         aria-label="Upload logo or icon files">
+      <input type="file" accept="image/svg+xml,image/png,image/jpeg,image/gif,image/webp" multiple onchange="handleFiles(event,'logo')" />
+      <div class="upload-icon">🖼️</div>
+      <div class="upload-label">Drop logos &amp; icons here</div>
+      <div class="upload-hint">SVG, PNG, JPG, GIF, WebP · Click or drag to upload</div>
+    </div>
+    <div class="asset-grid" id="logoGrid"></div>
+    <div class="empty-state" id="logoEmpty">
+      <div class="emoji">🖼️</div>
+      <p>No logos yet. Upload your first one above!</p>
+    </div>
+  </section>
+
+  <!-- ======== FONTS ======== -->
+  <section class="section-panel" id="tab-fonts" aria-label="Font assets">
+    <div class="section-header">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <h2 class="section-title">Fonts</h2>
+        <span class="section-count" id="fontCount">0</span>
+      </div>
+      <input class="search-bar" type="search" placeholder="Search fonts…" oninput="filterFonts(this.value)" aria-label="Search fonts" />
+    </div>
+    <div class="upload-zone" id="fontDropZone"
+         ondragover="dragOver(event,'fontDropZone')"
+         ondragleave="dragLeave('fontDropZone')"
+         ondrop="dropFile(event,'font')"
+         role="button" tabindex="0"
+         aria-label="Upload font files">
+      <input type="file" accept=".ttf,.otf,.woff,.woff2" multiple onchange="handleFiles(event,'font')" />
+      <div class="upload-icon">🔤</div>
+      <div class="upload-label">Drop font files here</div>
+      <div class="upload-hint">TTF, OTF, WOFF, WOFF2 · Click or drag to upload</div>
+    </div>
+    <div id="fontPreviewText" style="display:none;margin-bottom:1rem;">
+      <div class="palette-builder" style="padding:1rem;">
+        <div class="palette-form">
+          <div class="form-group" style="flex:2">
+            <label>Preview Text</label>
+            <input type="text" id="previewInput" value="The quick brown fox jumps" oninput="updateFontPreviews()" />
+          </div>
+          <div class="form-group">
+            <label>Size</label>
+            <input type="text" id="previewSize" value="28" oninput="updateFontPreviews()" style="width:80px;" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="asset-grid" id="fontGrid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));"></div>
+    <div class="empty-state" id="fontEmpty">
+      <div class="emoji">🔤</div>
+      <p>No fonts yet. Upload TTF, OTF, WOFF or WOFF2 files.</p>
+    </div>
+  </section>
+
+  <!-- ======== COLORS ======== -->
+  <section class="section-panel" id="tab-colors" aria-label="Color palette">
+    <div class="section-header">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <h2 class="section-title">Color Palettes</h2>
+        <span class="section-count" id="colorCount">0</span>
+      </div>
+      <button class="btn-primary" onclick="openAddColor()">＋ Add Color</button>
+    </div>
+
+    <!-- Palette groups -->
+    <div style="margin-bottom:1rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Group:</span>
+      <select id="groupFilter" onchange="renderColors()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:5px 10px;font-family:var(--font-ui);font-size:0.8rem;outline:none;">
+        <option value="">All Groups</option>
+      </select>
+      <button class="btn-ghost" style="padding:5px 12px;font-size:0.78rem;" onclick="openAddGroup()">+ New Group</button>
+    </div>
+
+    <!-- Color shades generator -->
+    <div class="palette-builder">
+      <h3>🎨 Add a Color</h3>
+      <div class="palette-form">
+        <div class="form-group">
+          <label>Swatch</label>
+          <input type="color" id="colorPicker" value="#7c5cfc" />
+        </div>
+        <div class="form-group" style="flex:2">
+          <label>Name</label>
+          <input type="text" id="colorName" placeholder="e.g. Brand Violet" />
+        </div>
+        <div class="form-group">
+          <label>Hex Code</label>
+          <input type="text" id="colorHex" placeholder="#7c5cfc" oninput="syncColorPicker()" />
+        </div>
+        <div class="form-group">
+          <label>Group</label>
+          <select id="colorGroupSel" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 12px;font-family:var(--font-ui);font-size:0.85rem;outline:none;">
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label>&nbsp;</label>
+          <button class="btn-primary" onclick="addColor()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="palette-grid" id="colorGrid"></div>
+    <div class="empty-state" id="colorEmpty">
+      <div class="emoji">🎨</div>
+      <p>No colors yet. Add your first brand color above!</p>
+    </div>
+  </section>
+
+  <!-- ======== BRAND BOARD ======== -->
+  <section class="section-panel" id="tab-board" aria-label="Brand board">
+    <div class="section-header">
+      <h2 class="section-title">Brand Board</h2>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn-ghost" onclick="saveBrandBoard()">💾 Save</button>
+        <button class="btn-primary" onclick="printBrandBoard()">🖨️ Export PDF</button>
+      </div>
+    </div>
+    <div class="brand-board" id="brandBoard">
+      <div class="brand-board-header">
+        <input class="bb-name-input" id="bbName" type="text" value="My Brand" placeholder="Brand Name" />
+        <span style="font-size:0.78rem;color:var(--text-dim);">Auto-synced from your assets</span>
+      </div>
+      <div class="bb-sections">
+        <div class="bb-section">
+          <h4>Color Palette</h4>
+          <div class="bb-colors" id="bbColors">
+            <span style="font-size:0.78rem;color:var(--text-dim);">Add colors first →</span>
+          </div>
+        </div>
+        <div class="bb-section">
+          <h4>Typography</h4>
+          <div class="bb-font-preview" id="bbFont" style="color:var(--text-dim);font-size:1rem;">Upload a font first →</div>
+        </div>
+        <div class="bb-section">
+          <h4>Logo &amp; Icons</h4>
+          <div class="bb-logos" id="bbLogos">
+            <span style="font-size:0.78rem;color:var(--text-dim);">Upload logos first →</span>
+          </div>
+        </div>
+        <div class="bb-section">
+          <h4>Brand Stats</h4>
+          <div id="bbStats" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:0.82rem;color:var(--text-muted);">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <p class="footer-tool-label">🛠️ More Tools by Avinash Walton</p>
+    <div class="footer-tools">
+      <a class="footer-tool-link" href="https://avinashwalton.github.io/fileflux" target="_blank" rel="noopener">FileFlux</a>
+      <a class="footer-tool-link" href="https://avinashwalton.github.io/AuthorPro" target="_blank" rel="noopener">AuthorPro</a>
+      <a class="footer-tool-link" href="https://avinashwalton.github.io/DesiLang" target="_blank" rel="noopener">DesiLang</a>
+      <a class="footer-tool-link" href="https://avinashwalton.github.io/transcriptpro" target="_blank" rel="noopener">TranscriptPro</a>
+      <a class="footer-tool-link" href="https://avinashwalton.github.io/LinkedFonts/" target="_blank" rel="noopener">LinkedFont</a>
+      <a class="footer-tool-link" href="https://avinashwalton.github.io" target="_blank" rel="noopener">Portfolio</a>
+    </div>
+
+    <div class="social-row" role="list" aria-label="Social media links">
+      <a class="social-badge" href="https://youtube.com/@AvinashWalton" target="_blank" rel="noopener" role="listitem" aria-label="YouTube">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1C4.5 20.4 12 20.4 12 20.4s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.8 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+        YouTube
+      </a>
+      <a class="social-badge" href="https://facebook.com/AvinashWalton" target="_blank" rel="noopener" role="listitem" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.32l-.53 3.5h-2.79V24C19.62 23.1 24 18.1 24 12.07z"/></svg>
+        Facebook
+      </a>
+      <a class="social-badge" href="https://twitter.com/AvinashWalton" target="_blank" rel="noopener" role="listitem" aria-label="Twitter / X">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 1h3.6l-7.9 9L24 23h-7.3l-5.7-7.5L4.5 23H.9l8.5-9.7L0 1h7.5l5.1 6.8zm-1.3 19.8h2L6.5 3.2H4.3z"/></svg>
+        Twitter
+      </a>
+      <a class="social-badge" href="https://instagram.com/AvinashWalton" target="_blank" rel="noopener" role="listitem" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85 0 3.2-.01 3.58-.07 4.85-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07-3.2 0-3.58-.01-4.85-.07-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12c0-3.2.01-3.58.07-4.85C2.38 3.86 3.9 2.31 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.7.07 7.05.01 8.33 0 8.74 0 12c0 3.26.01 3.67.07 4.95.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24c3.26 0 3.67-.01 4.95-.07 4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95 0-3.26-.01-3.67-.07-4.95C23.73 2.7 21.3.27 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32A6.16 6.16 0 0 0 12 5.84zm0 10.16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg>
+        Instagram
+      </a>
+      <a class="social-badge" href="https://threads.net/@AvinashWalton" target="_blank" rel="noopener" role="listitem" aria-label="Threads">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.473 12.01v-.02c.027-3.579.877-6.43 2.522-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.02-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.594 12c.022 3.086.713 5.496 2.052 7.163 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.689-2.044 1.662-1.77 1.864-4.049 1.834-5.573-.046-2.517-.819-4.09-2.298-4.962-1.194-.69-2.699-.97-4.5-1.009a6.93 6.93 0 0 1-.27 1.47c-.332 1.078-.965 1.962-1.747 2.445-.89.54-1.949.642-2.822.264-.938-.405-1.565-1.284-1.716-2.387-.139-1.008.087-1.937.64-2.616.523-.641 1.298-1.005 2.268-1.073.553-.039 1.063.046 1.483.206l.152.06a4.91 4.91 0 0 0-.25-.922c-.368-1.07-1.08-1.592-2.27-1.592h-.003c-.952.003-1.663.366-2.11 1.08-.379.601-.486 1.37-.314 2.262.174.906.625 1.538 1.375 1.93.77.402 1.744.46 2.739.163a4.05 4.05 0 0 0 1.116-.556c.048.366.065.737.05 1.109-.045 1.108-.427 2.093-1.077 2.766-.774.804-1.84 1.193-3.273 1.21-1.196-.013-2.189-.382-2.943-1.093-.832-.783-1.32-1.934-1.449-3.408l-.03-.304-.04.001c-.025.003-.05.005-.075.005h-.001c-.004 0-.008 0-.012-.001-.5-.05-1.003-.18-1.49-.398a5.84 5.84 0 0 1-.497-.261l-.02-.012.008.286c.026 1.855.546 3.413 1.549 4.638.887 1.082 2.205 1.665 3.917 1.725h.066c2.105-.021 3.607-.733 4.463-2.072.698-1.096.836-2.46.816-3.455a8.773 8.773 0 0 0-.15-1.388 4.573 4.573 0 0 0 .745-.4c1.18-.82 1.86-2.09 1.968-3.674C19.94 7.613 18.73 5.8 16.674 4.88c-1.047-.467-2.3-.7-3.724-.7h-.013c-.953.007-1.874.127-2.758.359a8.22 8.22 0 0 0-.895.293L9.175 3.7l.093-.037a10.42 10.42 0 0 1 1.144-.375 12.3 12.3 0 0 1 3.276-.434c1.66 0 3.12.277 4.342.824 2.686 1.204 4.213 3.525 4.108 6.319-.13 3.377-2.023 5.677-5.396 6.517.02.38.024.767.01 1.147-.073 1.98-.72 3.574-1.915 4.695C13.563 23.531 12.104 24 10.19 24h-.004z"/></svg>
+        Threads
+      </a>
+      <a class="social-badge" href="https://linkedin.com/in/SonuKumarSuman" target="_blank" rel="noopener" role="listitem" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.44v6.3zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/></svg>
+        LinkedIn
+      </a>
+      <a class="social-badge" href="https://github.com/AvinashWalton" target="_blank" rel="noopener" role="listitem" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.08-.73.08-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .3z"/></svg>
+        GitHub
+      </a>
+    </div>
+
+    <p class="footer-credit">
+      Made with <span class="heart">❤️</span> in India by <strong>Avinash Walton</strong>
+      &nbsp;·&nbsp; MIT License &nbsp;·&nbsp; © 2025
+    </p>
+  </div>
+</footer>
+
+<!-- ===== ADD COLOR MODAL ===== -->
+<div class="modal-overlay" id="addColorModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Add Color">
+    <h3>Add Color</h3>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="form-group">
+        <label>Color Picker</label>
+        <input type="color" id="modalColorPicker" value="#7c5cfc" oninput="document.getElementById('modalColorHex').value=this.value" />
+      </div>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="modalColorName" placeholder="Brand Violet" />
+      </div>
+      <div class="form-group">
+        <label>Hex</label>
+        <input type="text" id="modalColorHex" placeholder="#7c5cfc" oninput="if(this.value.startsWith('#')&&this.value.length===7)document.getElementById('modalColorPicker').value=this.value" />
+      </div>
+      <div class="form-group">
+        <label>Group</label>
+        <select id="modalGroupSel" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 12px;font-family:var(--font-ui);font-size:0.85rem;outline:none;">
+          <option value="">None</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('addColorModal')">Cancel</button>
+      <button class="btn-primary" onclick="addColorFromModal()">Add Color</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD GROUP MODAL ===== -->
+<div class="modal-overlay" id="addGroupModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Add Palette Group">
+    <h3>New Palette Group</h3>
+    <div class="form-group">
+      <label>Group Name</label>
+      <input type="text" id="newGroupName" placeholder="e.g. Primary, Secondary, Neutral…" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('addGroupModal')">Cancel</button>
+      <button class="btn-primary" onclick="addGroup()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IMPORT MODAL ===== -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Import Vault">
+    <h3>Import BrandVault</h3>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Paste your exported JSON below to restore assets.</p>
+    <textarea id="importJSON" rows="8"
+      style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:10px;font-family:var(--font-mono);font-size:0.78rem;resize:vertical;outline:none;">
+    </textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn-primary" onclick="importAll()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" role="alert" aria-live="polite"></div>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+  /* =====================================================
+     STATE
+  ===================================================== */
+  const DB = {
+    logos:  [],
+    fonts:  [],
+    colors: [],
+    groups: [],
+    board:  { name: 'My Brand' }
+  };
+
+  /* =====================================================
+     PERSISTENCE
+  ===================================================== */
+  function saveDB() {
+    try { localStorage.setItem('brandvault_v2', JSON.stringify(DB)); } catch(e) { showToast('Storage full! Remove some assets.','error'); }
+    updateStorage();
+  }
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem('brandvault_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        Object.assign(DB, parsed);
+      }
+    } catch(e) { console.warn('Load failed', e); }
+    renderAll();
+    injectFonts();
+  }
+
+  /* =====================================================
+     STORAGE METER
+  ===================================================== */
+  function updateStorage() {
+    const str = localStorage.getItem('brandvault_v2') || '';
+    const bytes = new Blob([str]).size;
+    const maxBytes = 5 * 1024 * 1024;
+    const pct = Math.min((bytes / maxBytes) * 100, 100);
+    document.getElementById('storageFill').style.width = pct + '%';
+    document.getElementById('storageVal').textContent = formatBytes(bytes) + ' / 5 MB';
+  }
+
+  function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+    return (b/1048576).toFixed(2) + ' MB';
+  }
+
+  /* =====================================================
+     TAB NAVIGATION
+  ===================================================== */
+  function switchTab(tab) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+    if (tab === 'board') syncBrandBoard();
+  }
+
+  /* =====================================================
+     FILE HANDLING
+  ===================================================== */
+  function dragOver(e, id) { e.preventDefault(); document.getElementById(id).classList.add('drag-over'); }
+  function dragLeave(id) { document.getElementById(id).classList.remove('drag-over'); }
+
+  function dropFile(e, type) {
+    e.preventDefault();
+    const id = type === 'logo' ? 'logoDropZone' : 'fontDropZone';
+    document.getElementById(id).classList.remove('drag-over');
+    processFiles(e.dataTransfer.files, type);
+  }
+
+  function handleFiles(e, type) { processFiles(e.target.files, type); }
+
+  function processFiles(files, type) {
+    [...files].forEach(file => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const asset = {
+          id: Date.now() + Math.random().toString(36).slice(2),
+          name: file.name.replace(/\.[^.]+$/, ''),
+          filename: file.name,
+          size: file.size,
+          mimeType: file.type,
+          data: e.target.result,
+          addedAt: new Date().toISOString(),
+          tags: []
+        };
+        DB[type === 'logo' ? 'logos' : 'fonts'].push(asset);
+        saveDB();
+        renderAll();
+        if (type === 'font') injectFont(asset);
+        showToast(`✅ ${asset.name} added!`, 'success');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* =====================================================
+     FONT INJECTION
+  ===================================================== */
+  function injectFont(asset) {
+    const fontName = 'bv_' + asset.id;
+    const style = document.createElement('style');
+    style.textContent = `@font-face { font-family: "${fontName}"; src: url("${asset.data}"); }`;
+    document.head.appendChild(style);
+    asset._fontFamily = fontName;
+  }
+
+  function injectFonts() { DB.fonts.forEach(f => { if (!f._fontFamily) injectFont(f); }); }
+
+  /* =====================================================
+     RENDER ALL
+  ===================================================== */
+  function renderAll() {
+    renderLogos();
+    renderFonts();
+    renderColors();
+    updateHeroStats();
+    updateStorage();
+  }
+
+  function updateHeroStats() {
+    document.getElementById('statLogos').textContent  = DB.logos.length;
+    document.getElementById('statFonts').textContent  = DB.fonts.length;
+    document.getElementById('statColors').textContent = DB.colors.length;
+    document.getElementById('logoCount').textContent  = DB.logos.length;
+    document.getElementById('fontCount').textContent  = DB.fonts.length;
+    document.getElementById('colorCount').textContent = DB.colors.length;
+  }
+
+  /* =====================================================
+     LOGOS
+  ===================================================== */
+  function renderLogos(filter = '') {
+    const grid = document.getElementById('logoGrid');
+    const empty = document.getElementById('logoEmpty');
+    const items = filter
+      ? DB.logos.filter(l => l.name.toLowerCase().includes(filter.toLowerCase()))
+      : DB.logos;
+
+    if (!items.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    grid.innerHTML = items.map(logo => `
+      <article class="asset-card" aria-label="${logo.name}">
+        <div class="asset-preview">
+          <img src="${logo.data}" alt="${logo.name}" loading="lazy" />
+        </div>
+        <div class="asset-info">
+          <div class="asset-name">${logo.name}</div>
+          <div class="asset-meta"><span class="tag tag-logo">Logo</span> · ${formatBytes(logo.size)}</div>
+        </div>
+        <div class="asset-actions">
+          <button class="btn-icon" onclick="downloadAsset('${logo.id}','logo')" aria-label="Download ${logo.name}">⬇️</button>
+          <button class="btn-icon" onclick="copyDataURL('${logo.id}','logo')" aria-label="Copy URL">📋</button>
+          <button class="btn-icon danger" onclick="deleteAsset('${logo.id}','logo')" aria-label="Delete ${logo.name}">🗑️</button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function filterLogos(v) { renderLogos(v); }
+
+  /* =====================================================
+     FONTS
+  ===================================================== */
+  function renderFonts(filter = '') {
+    const grid = document.getElementById('fontGrid');
+    const empty = document.getElementById('fontEmpty');
+    const preview = document.getElementById('fontPreviewText');
+    const items = filter
+      ? DB.fonts.filter(f => f.name.toLowerCase().includes(filter.toLowerCase()))
+      : DB.fonts;
+
+    if (!items.length) { grid.innerHTML = ''; empty.style.display = 'block'; preview.style.display = 'none'; return; }
+    empty.style.display = 'none';
+    preview.style.display = 'block';
+
+    const text = document.getElementById('previewInput')?.value || 'The quick brown fox';
+    const size = document.getElementById('previewSize')?.value || '28';
+
+    grid.innerHTML = items.map(f => `
+      <article class="font-card" aria-label="${f.name} font">
+        <div class="font-card-top">
+          <span class="font-name">${f.name}</span>
+          <span class="tag tag-font">Font</span>
+        </div>
+        <div class="font-preview-text" style="font-family:'${f._fontFamily || f.name}';font-size:${size}px">${text}</div>
+        <div class="font-meta">${f.filename} · ${formatBytes(f.size)}</div>
+        <br/>
+        <div class="asset-actions" style="padding:0;">
+          <button class="btn-icon" onclick="downloadAsset('${f.id}','font')" aria-label="Download">⬇️ Download</button>
+          <button class="btn-icon danger" onclick="deleteAsset('${f.id}','font')" aria-label="Delete">🗑️ Delete</button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function filterFonts(v) { renderFonts(v); }
+  function updateFontPreviews() { renderFonts(); }
+
+  /* =====================================================
+     COLORS
+  ===================================================== */
+  function syncColorPicker() {
+    const hex = document.getElementById('colorHex').value;
+    if (hex.match(/^#[0-9a-fA-F]{6}$/)) document.getElementById('colorPicker').value = hex;
+  }
+
+  function addColor() {
+    const hex  = (document.getElementById('colorHex').value || document.getElementById('colorPicker').value).trim();
+    const name = document.getElementById('colorName').value.trim() || hex;
+    const group = document.getElementById('colorGroupSel').value;
+    if (!hex.match(/^#[0-9a-fA-F]{3,6}$/)) { showToast('Enter a valid hex (#rrggbb)', 'error'); return; }
+    DB.colors.push({ id: Date.now().toString(), name, hex, group, addedAt: new Date().toISOString() });
+    document.getElementById('colorName').value = '';
+    document.getElementById('colorHex').value = '';
+    saveDB();
+    renderColors();
+    updateHeroStats();
+    showToast('🎨 Color added!', 'success');
+  }
+
+  function renderColors() {
+    const grid  = document.getElementById('colorGrid');
+    const empty = document.getElementById('colorEmpty');
+    const gf    = document.getElementById('groupFilter').value;
+    const items = gf ? DB.colors.filter(c => c.group === gf) : DB.colors;
+
+    if (!items.length) { grid.innerHTML = ''; empty.style.display = 'block'; }
+    else {
+      empty.style.display = 'none';
+      grid.innerHTML = items.map(c => `
+        <article class="color-swatch" aria-label="${c.name} ${c.hex}">
+          <div class="swatch-color" style="background:${c.hex}" onclick="copyHex('${c.hex}')" role="button" tabindex="0" aria-label="Copy ${c.hex}">
+            <div class="swatch-copy">📋 Copy</div>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">${c.name}</div>
+            <div class="swatch-hex">${c.hex.toUpperCase()}${c.group ? ' · ' + c.group : ''}</div>
+          </div>
+          <div class="swatch-actions">
+            <button class="btn-icon" onclick="copyHex('${c.hex}')" aria-label="Copy hex">📋</button>
+            <button class="btn-icon" onclick="openEditColor('${c.id}')" aria-label="Edit">✏️</button>
+            <button class="btn-icon danger" onclick="deleteColor('${c.id}')" aria-label="Delete">🗑️</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Rebuild group dropdowns
+    const opts = ['<option value="">None</option>', ...DB.groups.map(g => `<option value="${g}">${g}</option>`)].join('');
+    ['colorGroupSel', 'modalGroupSel'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+    const gf2 = document.getElementById('groupFilter');
+    gf2.innerHTML = '<option value="">All Groups</option>' + DB.groups.map(g => `<option value="${g}">${g}</option>`).join('');
+    gf2.value = gf;
+  }
+
+  function copyHex(hex) {
+    navigator.clipboard.writeText(hex).then(() => showToast('📋 Copied ' + hex, 'success'));
+  }
+
+  function deleteColor(id) {
+    DB.colors = DB.colors.filter(c => c.id !== id);
+    saveDB(); renderColors(); updateHeroStats();
+    showToast('Color removed', 'success');
+  }
+
+  function openEditColor(id) {
+    const c = DB.colors.find(x => x.id === id);
+    if (!c) return;
+    const newName = prompt('Color name:', c.name);
+    if (newName !== null) c.name = newName.trim() || c.name;
+    const newHex = prompt('Hex value:', c.hex);
+    if (newHex && newHex.match(/^#[0-9a-fA-F]{3,6}$/)) c.hex = newHex;
+    saveDB(); renderColors();
+  }
+
+  function openAddColor() { openModal('addColorModal'); }
+
+  function addColorFromModal() {
+    const hex  = (document.getElementById('modalColorHex').value || document.getElementById('modalColorPicker').value).trim();
+    const name = document.getElementById('modalColorName').value.trim() || hex;
+    const group = document.getElementById('modalGroupSel').value;
+    if (!hex.match(/^#[0-9a-fA-F]{3,6}$/)) { showToast('Enter a valid hex', 'error'); return; }
+    DB.colors.push({ id: Date.now().toString(), name, hex, group, addedAt: new Date().toISOString() });
+    saveDB(); renderColors(); updateHeroStats();
+    closeModal('addColorModal');
+    showToast('🎨 Color added!', 'success');
+  }
+
+  /* =====================================================
+     GROUPS
+  ===================================================== */
+  function openAddGroup() { openModal('addGroupModal'); }
+  function addGroup() {
+    const n = document.getElementById('newGroupName').value.trim();
+    if (!n) return;
+    if (!DB.groups.includes(n)) { DB.groups.push(n); saveDB(); renderColors(); }
+    closeModal('addGroupModal');
+  }
+
+  /* =====================================================
+     ASSET ACTIONS
+  ===================================================== */
+  function deleteAsset(id, type) {
+    const key = type === 'logo' ? 'logos' : 'fonts';
+    DB[key] = DB[key].filter(a => a.id !== id);
+    saveDB(); renderAll();
+    showToast('Asset removed', 'success');
+  }
+
+  function downloadAsset(id, type) {
+    const key  = type === 'logo' ? 'logos' : 'fonts';
+    const asset = DB[key].find(a => a.id === id);
+    if (!asset) return;
+    const a = document.createElement('a');
+    a.href     = asset.data;
+    a.download = asset.filename;
+    a.click();
+  }
+
+  function copyDataURL(id, type) {
+    const key   = type === 'logo' ? 'logos' : 'fonts';
+    const asset = DB[key].find(a => a.id === id);
+    if (!asset) return;
+    navigator.clipboard.writeText(asset.data).then(() => showToast('📋 Data URL copied!', 'success'));
+  }
+
+  /* =====================================================
+     BRAND BOARD
+  ===================================================== */
+  function syncBrandBoard() {
+    document.getElementById('bbName').value = DB.board.name;
+
+    // Colors
+    const bbC = document.getElementById('bbColors');
+    if (DB.colors.length) {
+      bbC.innerHTML = DB.colors.slice(0,10).map(c =>
+        `<div class="bb-color-dot" style="background:${c.hex}" title="${c.name} ${c.hex}" onclick="copyHex('${c.hex}')"></div>`
+      ).join('');
+    } else { bbC.innerHTML = '<span style="font-size:0.78rem;color:var(--text-dim)">Add colors →</span>'; }
+
+    // Fonts
+    const bbF = document.getElementById('bbFont');
+    if (DB.fonts.length) {
+      const f = DB.fonts[0];
+      bbF.style.fontFamily = f._fontFamily || 'inherit';
+      bbF.textContent = f.name;
+    } else { bbF.style.fontFamily = ''; bbF.textContent = 'Upload a font →'; }
+
+    // Logos
+    const bbL = document.getElementById('bbLogos');
+    if (DB.logos.length) {
+      bbL.innerHTML = DB.logos.slice(0,6).map(l =>
+        `<div class="bb-logo-thumb"><img src="${l.data}" alt="${l.name}" loading="lazy"/></div>`
+      ).join('');
+    } else { bbL.innerHTML = '<span style="font-size:0.78rem;color:var(--text-dim)">Upload logos →</span>'; }
+
+    // Stats
+    const bbS = document.getElementById('bbStats');
+    bbS.innerHTML = [
+      { label: 'Logos & Icons', val: DB.logos.length, color: 'var(--violet-lt)' },
+      { label: 'Fonts',         val: DB.fonts.length,  color: 'var(--green)' },
+      { label: 'Colors',        val: DB.colors.length, color: 'var(--amber)' },
+    ].map(s => `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.8rem;color:var(--text-muted);">${s.label}</span>
+        <strong style="font-size:1rem;color:${s.color};">${s.val}</strong>
+      </div>
+    `).join('');
+  }
+
+  function saveBrandBoard() {
+    DB.board.name = document.getElementById('bbName').value;
+    saveDB();
+    showToast('💾 Brand board saved!', 'success');
+  }
+
+  function printBrandBoard() {
+    saveBrandBoard();
+    window.print();
+  }
+
+  /* =====================================================
+     EXPORT / IMPORT
+  ===================================================== */
+  function exportAll() {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href     = URL.createObjectURL(blob);
+    a.download = `brandvault-export-${Date.now()}.json`;
+    a.click();
+    showToast('⬇️ Export ready!', 'success');
+  }
+
+  function openImport() { openModal('importModal'); }
+
+  function importAll() {
+    try {
+      const data = JSON.parse(document.getElementById('importJSON').value);
+      if (data.logos)  DB.logos  = data.logos;
+      if (data.fonts)  DB.fonts  = data.fonts;
+      if (data.colors) DB.colors = data.colors;
+      if (data.groups) DB.groups = data.groups;
+      if (data.board)  DB.board  = data.board;
+      saveDB();
+      injectFonts();
+      renderAll();
+      closeModal('importModal');
+      showToast('✅ Import successful!', 'success');
+    } catch(e) { showToast('❌ Invalid JSON', 'error'); }
+  }
+
+  /* =====================================================
+     MODAL HELPERS
+  ===================================================== */
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+
+  /* =====================================================
+     TOAST
+  ===================================================== */
+  let toastTimer;
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'show ' + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+  }
+
+  /* =====================================================
+     KEYBOARD SHORTCUTS
+  ===================================================== */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  });
+
+  /* =====================================================
+     INIT
+  ===================================================== */
+  loadDB();
+</script>
+</body>
+</html>
